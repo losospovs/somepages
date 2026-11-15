@@ -69,23 +69,53 @@
   function randomInRange(lo, hi){ return Math.floor(Math.random() * (hi - lo + 1)) + lo; }
 
     // === ПРОСТОЙ СЛУЧАЙНЫЙ ВЫБОР (СИНХРОННЫЙ ДЛЯ ВСЕХ ОКОН, БЕЗ ЛОКАЛСТОРЕДЖА) ===
-  let finalNumber = 0;
-  if (SEED !== null && SEED !== '' && !isNaN(SEED) && parseInt(SEED, 10) !== -1) {
-    finalNumber = parseInt(SEED, 10);
-  } else {
-    // Используем текущее время как «зерно» для генератора.
-    // Округляем до 100мс, чтобы все три окна, открывшись одновременно, получили один и тот же результат.
-    const timeSeed = Math.floor(Date.now() / 100);
-    
-    // Функция псевдослучайного числа на основе времени (алгоритм LCG)
-    function seededRandom(seed) {
-      const x = Math.sin(seed) * 10000;
-      return x - Math.floor(x);
-    }
-    
-    const randomFraction = seededRandom(timeSeed + rangeMin + rangeMax);
-    finalNumber = Math.floor(randomFraction * (rangeMax - rangeMin + 1)) + rangeMin;
+  // === УНИКАЛЬНЫЙ СЛУЧАЙНЫЙ ВЫБОР (числа не повторяются, окна синхронизированы) ===
+const SYNC_WINDOW = 4000; // окна, открытые в пределах 4 сек, показывают одно число
+const STORE_KEY = 'rnd_used_' + rangeMin + '_' + rangeMax;
+
+function loadState() {
+  try { return JSON.parse(localStorage.getItem(STORE_KEY)) || {}; } catch (e) { return {}; }
+}
+function saveState(st) {
+  try { localStorage.setItem(STORE_KEY, JSON.stringify(st)); } catch (e) {}
+}
+
+function pickUniqueNumber() {
+  const now = Date.now();
+  let st = loadState();
+
+  // Другое окно уже выбрало число только что — берём его же
+  if (st.cur && now - st.cur.t < SYNC_WINDOW) return st.cur.n;
+
+  // ?reset=1 — начать заново (очистить историю выпавших)
+  let used = (params.get('reset') === '1' || !Array.isArray(st.used)) ? [] : st.used;
+
+  // Пул ещё не выпадавших чисел
+  let pool = [];
+  for (let i = rangeMin; i <= rangeMax; i++) if (!used.includes(i)) pool.push(i);
+
+  // Все числа уже выпали — начинаем новый круг
+  if (pool.length === 0) {
+    used = [];
+    for (let i = rangeMin; i <= rangeMax; i++) pool.push(i);
   }
+
+  const n = pool[Math.floor(Math.random() * pool.length)];
+  used.push(n);
+  saveState({ used: used, cur: { t: now, n: n } });
+
+  // Защита от гонки: если другое окно записало своё число одновременно — берём его
+  const chk = loadState();
+  if (chk.cur && chk.cur.t !== now && Math.abs(chk.cur.t - now) < SYNC_WINDOW) return chk.cur.n;
+  return n;
+}
+
+let finalNumber = 0;
+if (SEED !== null && SEED !== '' && !isNaN(SEED) && parseInt(SEED, 10) !== -1) {
+  finalNumber = parseInt(SEED, 10);
+} else {
+  finalNumber = pickUniqueNumber();
+}
 
 
   const numberEl = document.getElementById('number');
