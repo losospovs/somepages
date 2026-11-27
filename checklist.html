@@ -238,23 +238,32 @@ const DATA = [
       ],
       note: "Если есть конспект" },
 
-     { id: "s2t1", type: "required", title: "Выйти в эфир в OBS",
-      description: "За 10 минут до начала служения", images: "9-1.jpg" }
+  ]},
+  { title: "За 10 минут до начала", tasks: [
+    { id: "s2t1", type: "recommended", title: "Запустить таймер на 10 минут в FreeShow",
+      description:
+        "", images:["14-1.JPG"
+      ] },
+
+    { id: "s2t2", type: "required", title: "Выйти в эфир в OBS",
+      description: "", images: "9-1.jpg" }
   ]},
 
   { title: "Во время служения", tasks: [
-    { id: "s2t2", type: "recommended", title: "Во время общей молитвы",
+    { id: "s3t1", type: "recommended", title: "Во время общей молитвы",
       description:
         "Поставить заставку «Время молитвы» в FreeShow", images:["10-1.png"
       ] },
 
-    { id: "s2t3", type: "required", title: "Запустить запись проповеди в OBS",
+    { id: "s3t2", type: "required", title: "Запустить запись проповеди в OBS",
       description: "Запустить запись перед началом проповеди", images:["11-1.JPG"
       ] }
   ]},
 
   { title: "После служения", tasks: [
-    { id: "s3t1", type: "recommended", title: "Загрузить запись проповеди на Google Диск",
+    { id: "s4t1", type: "recommended", title: "Высветить QR-код на проектор и в траснляцию",
+      description: "В FreeShow запустить слайдшоу на проектор и QR на трансляцию", images: ["13-1.jpg"]},
+    { id: "s4t2", type: "recommended", title: "Загрузить запись проповеди на Google Диск",
       steps: [
         { text: "Исходный файл: F:\\Записи служений\\ддМесяцГГГГ.mkv", img:"12-1.jpg" },
         { text: "Загрузить на Google Диск: Media\\Проповеди (архив)\\проповеди смонтировать" ,img:"12-2.png"}
